@@ -32,10 +32,12 @@
     button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:7px 11px;cursor:pointer}
     button:hover{border-color:var(--ac)}
     button.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+    button.pro{background:var(--hi);color:#101828;border-color:var(--hi);font-weight:700}
     select,input[type=number],textarea{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px;width:100%}
     #auth-bar{display:flex;gap:6px;align-items:center;background:var(--bg);padding:3px 6px 3px 10px;border-radius:999px;border:1px solid var(--ln)}
     #auth-status{font-size:12px;color:var(--mut);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #auth-bar button{padding:4px 9px;font-size:12px;border-radius:999px}
+    #pro-badge{display:none;font-size:11px;font-weight:800;background:var(--hi);color:#101828;padding:2px 8px;border-radius:999px}
     main{flex:1;min-height:0;display:grid;grid-template-columns:210px 1fr 240px}
     aside{background:var(--pn);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
     aside.l{border-right:1px solid var(--ln)}aside.r{border-left:1px solid var(--ln)}
@@ -47,7 +49,9 @@
     #stage{overflow:auto;display:flex;padding:24px;min-height:0}
     #page{margin:auto;position:relative;box-shadow:0 10px 40px rgba(16,24,40,.25);overflow:hidden;flex:none;touch-action:none}
     .it{position:absolute;cursor:move;user-select:none;line-height:1.15;white-space:pre-wrap;word-break:break-word}
-    .ov{position:absolute;outline:2px solid var(--ac);outline-offset:1px;pointer-events:none}
+    .wm{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;opacity:.18;color:#101828;font-weight:800;user-select:none}
+    .wm span{transform:rotate(-28deg);white-space:nowrap;padding:18px 24px}
+    .ov{position:absolute;outline:2px solid var(--ac);outline-offset:1px;pointer-events:none;z-index:30}
     .hd{pointer-events:auto;position:absolute;right:-8px;bottom:-8px;width:14px;height:14px;background:var(--hi);border:2px solid var(--ac);border-radius:3px;cursor:nwse-resize}
     #ov,#vov{position:fixed;inset:0;background:rgba(10,15,29,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px;z-index:50}
     #ov img,#vov video{max-width:100%;max-height:72vh;box-shadow:0 8px 30px #0008;border-radius:8px}
@@ -75,6 +79,7 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://js.paystack.co/v2/inline.js"></script>
 </head>
 <body>
 <header>
@@ -86,8 +91,10 @@
   <button id="redo" type="button">Redo</button>
   <button id="clear" type="button">New blank page</button>
   <button id="theme-btn" type="button">Theme</button>
+  <button id="upgrade-btn" class="pro" type="button">Remove watermark</button>
   <button id="exp" class="pri" type="button">Export PNG</button>
   <div id="auth-bar">
+    <span id="pro-badge">PRO</span>
     <span id="auth-status"></span>
     <button id="open-auth-btn" type="button">Sign in</button>
     <button id="sign-out-btn" type="button" style="display:none;">Sign out</button>
@@ -172,6 +179,7 @@
     <button class="pri" data-dl="png" type="button">Download PNG</button>
     <button data-dl="jpg" type="button">Download JPG</button>
     <button data-dl="pdf" type="button">Download PDF</button>
+    <button id="ov-upgrade-btn" class="pro" type="button">Pay to remove watermark</button>
   </div>
   <p id="dlmsg"></p>
   <button id="cls" type="button">Close</button>
@@ -203,6 +211,38 @@
     tri:[[.5,0],[1,1],[0,1]],
     star:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.4:1;return[.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a)]})
   };
+
+  // Watermark & Pro entitlement state (unlocked ONLY after verified Paystack payment)
+  window.mikeStudioPro = false;
+  window.setProStatus = function(paid) {
+    window.mikeStudioPro = Boolean(paid);
+    const badge = $('#pro-badge');
+    const upBtn = $('#upgrade-btn');
+    const ovUpBtn = $('#ov-upgrade-btn');
+    if (badge) badge.style.display = window.mikeStudioPro ? 'inline-block' : 'none';
+    if (upBtn) upBtn.style.display = window.mikeStudioPro ? 'none' : 'inline-block';
+    if (ovUpBtn) ovUpBtn.style.display = window.mikeStudioPro ? 'none' : 'inline-block';
+    render();
+  };
+
+  function drawWatermark(ctx, w, h) {
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = '#101828';
+    ctx.font = `800 ${Math.round(Math.min(w, h) / 14)}px 'Bricolage Grotesque', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-Math.PI / 6);
+    const stepY = Math.max(140, Math.round(h / 5));
+    const stepX = Math.max(300, Math.round(w / 2.2));
+    for (let y = -h; y <= h; y += stepY) {
+      for (let x = -w; x <= w; x += stepX) {
+        ctx.fillText('MIKE STUDIO', x, y);
+      }
+    }
+    ctx.restore();
+  }
 
   const savedTheme = localStorage.getItem('mike-studio-theme');
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -260,6 +300,13 @@
         o.innerHTML = '<span class="hd"></span>'; OV = o;
       }
     });
+    if (!window.mikeStudioPro) {
+      const wm = document.createElement('div');
+      wm.className = 'wm';
+      wm.style.fontSize = Math.max(12, Math.round(Math.min(doc.w, doc.h) * scale / 14)) + 'px';
+      wm.innerHTML = '<span>MIKE STUDIO</span>'.repeat(12);
+      pg.appendChild(wm);
+    }
     if (OV) pg.appendChild(OV);
   }
 
@@ -424,7 +471,10 @@
       }
       x.restore();
     }
-    window._c=c;$('#out').src=c.toDataURL('image/png');$('#dlmsg').textContent='Choose a format or right-click to save.';$('#ov').style.display='flex';
+    if (!window.mikeStudioPro) drawWatermark(x, doc.w, doc.h);
+    window._c=c;$('#out').src=c.toDataURL('image/png');
+    $('#dlmsg').textContent = window.mikeStudioPro ? 'Pro unlocked — clean export ready.' : 'Free preview includes watermark. Upgrade to export clean.';
+    $('#ov').style.display='flex';
   };
   $('#cls').onclick=()=>$('#ov').style.display='none';
   document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
@@ -447,6 +497,120 @@
   }
   $('#tabd').onclick=()=>tab('d');$('#tabv').onclick=()=>tab('v');
 
+  // --- Video Editor & Watermarked Export ---
+  const vcv = $('#vcv'), vctx = vcv.getContext('2d');
+  let clips = [], cIdx = -1, playing = false, vUrl = null;
+  const vState = { fl:{bri:100,con:100,sat:100,gs:0}, cap:{text:'',size:56,color:'#ffffff',pos:'bottom',bg:true} };
+
+  function drawVFrame(vid) {
+    const w = vcv.width, h = vcv.height;
+    vctx.fillStyle = '#000'; vctx.fillRect(0, 0, w, h);
+    if (vid && vid.videoWidth) {
+      vctx.filter = `brightness(${vState.fl.bri}%) contrast(${vState.fl.con}%) saturate(${vState.fl.sat}%) grayscale(${vState.fl.gs}%)`;
+      const k = Math.max(w / vid.videoWidth, h / vid.videoHeight);
+      vctx.drawImage(vid, (w - vid.videoWidth * k) / 2, (h - vid.videoHeight * k) / 2, vid.videoWidth * k, vid.videoHeight * k);
+      vctx.filter = 'none';
+    }
+    if (vState.cap.text.trim()) {
+      vctx.font = `800 ${vState.cap.size}px 'Bricolage Grotesque', sans-serif`;
+      vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
+      const y = vState.cap.pos === 'top' ? h * 0.14 : vState.cap.pos === 'mid' ? h * 0.5 : h * 0.86;
+      const lines = vState.cap.text.split('\n');
+      const lh = vState.cap.size * 1.25;
+      if (vState.cap.bg) {
+        const mw = Math.max(...lines.map(l => vctx.measureText(l).width));
+        vctx.fillStyle = 'rgba(0,0,0,0.6)';
+        vctx.fillRect((w - mw) / 2 - 20, y - (lines.length * lh) / 2 - 10, mw + 40, lines.length * lh + 20);
+      }
+      vctx.fillStyle = vState.cap.color;
+      lines.forEach((l, i) => vctx.fillText(l, w / 2, y - ((lines.length - 1) * lh) / 2 + i * lh));
+    }
+    if (!window.mikeStudioPro) drawWatermark(vctx, w, h);
+  }
+
+  function renderTL() {
+    const tl = $('#vtl'); tl.innerHTML = '';
+    clips.forEach((c, i) => {
+      const d = document.createElement('div'); d.className = 'clip' + (i === cIdx ? ' on' : '');
+      d.innerHTML = `<b>${esc(c.name)}</b><span>${(c.end - c.start).toFixed(1)}s</span><button type="button" data-rm="${i}">Remove</button>`;
+      d.onclick = e => { if (e.target.dataset.rm != null) { clips.splice(+e.target.dataset.rm, 1); cIdx = Math.min(cIdx, clips.length - 1); renderTL(); renderTrim(); return; } cIdx = i; renderTL(); renderTrim(); drawVFrame(c.el); };
+      tl.appendChild(d);
+    });
+  }
+
+  function renderTrim() {
+    const box = $('#vtrim'); const c = clips[cIdx];
+    if (!c) { box.innerHTML = ''; return; }
+    box.innerHTML = `<h3>Trim clip</h3><label>Start (s)<input type="number" step="0.1" min="0" max="${c.dur.toFixed(1)}" value="${c.start.toFixed(1)}" id="ts"></label><label>End (s)<input type="number" step="0.1" min="0.1" max="${c.dur.toFixed(1)}" value="${c.end.toFixed(1)}" id="te"></label>`;
+    $('#ts').oninput = e => { c.start = Math.max(0, Math.min(+e.target.value, c.end - 0.1)); renderTL(); };
+    $('#te').oninput = e => { c.end = Math.min(c.dur, Math.max(+e.target.value, c.start + 0.1)); renderTL(); };
+  }
+
+  $('#vratio').onchange = e => { const [w, h] = e.target.value.split(',').map(Number); vcv.width = w; vcv.height = h; if (clips[cIdx]) drawVFrame(clips[cIdx].el); };
+  $('#vinsp').addEventListener('input', e => {
+    const path = e.target.dataset.v; if (!path) return;
+    const [g, k] = path.split('.');
+    vState[g][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.dataset.n ? +e.target.value : e.target.value;
+    if (clips[cIdx]) drawVFrame(clips[cIdx].el);
+  });
+  $('#vadd').onclick = () => $('#vfile').click();
+  $('#vfile').onchange = e => {
+    Array.from(e.target.files).forEach(file => {
+      const el = document.createElement('video'); el.src = URL.createObjectURL(file); el.muted = true; el.playsInline = true;
+      el.onloadedmetadata = () => {
+        clips.push({ name: file.name, el, dur: el.duration, start: 0, end: el.duration });
+        if (cIdx < 0) { cIdx = 0; drawVFrame(el); }
+        renderTL(); renderTrim();
+      };
+    });
+    e.target.value = '';
+  };
+  $('#vstop').onclick = () => { playing = false; clips.forEach(c => c.el.pause()); $('#vst').textContent = 'Stopped.'; };
+  async function playSeq(record) {
+    if (!clips.length) { $('#vst').textContent = 'Add at least one video clip first.'; return; }
+    playing = true;
+    let rec, chunks = [];
+    if (record) {
+      const stream = vcv.captureStream(30);
+      rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.start();
+      $('#vst').textContent = 'Recording export... please wait.';
+    } else {
+      $('#vst').textContent = 'Playing preview...';
+    }
+    for (let i = 0; i < clips.length && playing; i++) {
+      const c = clips[i]; c.el.currentTime = c.start;
+      await new Promise(res => {
+        c.el.play().catch(res);
+        const tick = () => {
+          if (!playing || c.el.currentTime >= c.end || c.el.ended) { c.el.pause(); res(); return; }
+          drawVFrame(c.el);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+    playing = false;
+    if (record && rec) {
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        if (vUrl) URL.revokeObjectURL(vUrl);
+        vUrl = URL.createObjectURL(blob);
+        $('#vout').src = vUrl;
+        $('#vov').style.display = 'flex';
+        $('#vst').textContent = 'Export ready.';
+      };
+      rec.stop();
+    } else {
+      $('#vst').textContent = 'Finished.';
+    }
+  }
+  $('#vplay').onclick = () => playSeq(false);
+  $('#vexp').onclick = () => playSeq(true);
+  $('#vcls').onclick = () => $('#vov').style.display = 'none';
+  $('#vdl').onclick = () => { if (!vUrl) return; const a = document.createElement('a'); a.href = vUrl; a.download = 'mike-studio-video.webm'; document.body.appendChild(a); a.click(); a.remove(); };
+
   try{const s=JSON.parse(localStorage.getItem('mike-studio')||'null');if(s&&Array.isArray(s.items)){doc=s.doc;items=s.items;uid=s.uid||1}}catch(e){}
   if(!items.length) LIST[0].f();
   S.value=doc.size||'Flyer A4';
@@ -455,6 +619,7 @@
 })();
 </script>
 
+<!-- Firebase Auth + Paystack Checkout Integration -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
@@ -469,6 +634,45 @@
     messagingSenderId: "129281498425",
     appId: "1:129281498425:web:7492dfa59b9af368af9ce8"
   };
+
+  // Replace with your live backend API base URL once deployed (NEVER put sk_... secret key in HTML)
+  const PAYSTACK_API_BASE = "/api/paystack";
+
+  let currentUser = null;
+
+  async function startProCheckout() {
+    if (!currentUser) {
+      document.getElementById("auth-error").textContent = "Please sign in first to upgrade.";
+      document.getElementById("auth-dialog").showModal();
+      return;
+    }
+    try {
+      const res = await fetch(`${PAYSTACK_API_BASE}/initialize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: currentUser.email, uid: currentUser.uid, plan: "mike_studio_pro" })
+      });
+      if (!res.ok) throw new Error("Backend payment endpoint not reachable yet.");
+      const { access_code, reference } = await res.json();
+      const popup = new PaystackPop();
+      popup.resumeTransaction(access_code, {
+        onSuccess: async () => {
+          const verifyRes = await fetch(`${PAYSTACK_API_BASE}/verify/${encodeURIComponent(reference)}`);
+          const verified = await verifyRes.json();
+          if (verified && verified.paid) {
+            window.setProStatus(true);
+            alert("Payment verified! Watermarks are now removed.");
+          }
+        },
+        onCancel: () => {}
+      });
+    } catch (err) {
+      alert("Paystack checkout requires your backend /api/paystack/initialize endpoint to be running: " + err.message);
+    }
+  }
+
+  document.getElementById("upgrade-btn")?.addEventListener("click", startProCheckout);
+  document.getElementById("ov-upgrade-btn")?.addEventListener("click", startProCheckout);
 
   try {
     const app = initializeApp(firebaseConfig);
@@ -487,7 +691,7 @@
     form.querySelectorAll("button[data-mode]").forEach((btn) => btn.addEventListener("click", () => { mode = btn.dataset.mode; }));
     openBtn.addEventListener("click", () => { errorEl.textContent = ""; dialog.showModal(); });
     closeBtn.addEventListener("click", () => dialog.close());
-    outBtn.addEventListener("click", async () => { await signOut(auth); });
+    outBtn.addEventListener("click", async () => { await signOut(auth); window.setProStatus(false); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorEl.textContent = "";
@@ -497,10 +701,22 @@
         form.reset(); dialog.close();
       } catch (err) { errorEl.textContent = err.message; }
     });
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
       statusEl.textContent = user ? user.email : "";
       openBtn.style.display = user ? "none" : "inline-block";
       outBtn.style.display = user ? "inline-block" : "none";
+      if (user) {
+        try {
+          const ent = await fetch(`${PAYSTACK_API_BASE}/status/${encodeURIComponent(user.uid)}`);
+          if (ent.ok) {
+            const data = await ent.json();
+            window.setProStatus(Boolean(data.pro));
+          }
+        } catch (e) {}
+      } else {
+        window.setProStatus(false);
+      }
     });
   } catch (e) {
     console.warn("Firebase auth init skipped:", e);

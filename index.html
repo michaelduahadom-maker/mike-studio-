@@ -398,5 +398,101 @@ document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
     m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'Save cancelled.':'Could not save. Right-click or long-press the image instead.'}});
 $('#vdl').onclick=async()=>{const dl=await getDL();if(!dl||!window._vb){$('#vst').textContent='Saving here needs the published page. Right-click the video instead.';return}try{await dl.save({filename:'mike-studio.'+window._vx,data:window._vb})}catch(e){}};
 </script>
+<!-- Mike Studio Firebase Auth -->
+<div id="auth-bar" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;">
+  <span id="auth-status" style="font-size:12px;color:#fff;"></span>
+  <button id="open-auth-btn" type="button">Sign in</button>
+  <button id="sign-out-btn" type="button" style="display:none;">Sign out</button>
+</div>
+
+<dialog id="auth-dialog" style="padding:20px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;width:min(90vw,360px);">
+  <h3 style="margin-top:0;">Mike Studio Account</h3>
+  <form id="auth-form" style="display:flex;flex-direction:column;gap:10px;">
+    <input id="auth-email" type="email" placeholder="Email" required />
+    <input id="auth-password" type="password" placeholder="Password (6+ chars)" minlength="6" required />
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="submit" data-mode="login">Log in</button>
+      <button type="submit" data-mode="signup">Create account</button>
+      <button type="button" id="close-auth-btn">Cancel</button>
+    </div>
+    <p id="auth-error" style="color:#f87171;font-size:12px;margin:0;"></p>
+  </form>
+</dialog>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_API_KEY",
+    authDomain: "mike-studio-26ea5.firebaseapp.com",
+    projectId: "mike-studio-26ea5",
+    storageBucket: "mike-studio-26ea5.firebasestorage.app",
+    messagingSenderId: "129281498425",
+    appId: "PASTE_YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const dialog = document.getElementById("auth-dialog");
+  const form = document.getElementById("auth-form");
+  const emailEl = document.getElementById("auth-email");
+  const passEl = document.getElementById("auth-password");
+  const errorEl = document.getElementById("auth-error");
+  const statusEl = document.getElementById("auth-status");
+  const openBtn = document.getElementById("open-auth-btn");
+  const outBtn = document.getElementById("sign-out-btn");
+  const closeBtn = document.getElementById("close-auth-btn");
+
+  let mode = "login";
+  form.querySelectorAll("button[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => { mode = btn.dataset.mode; });
+  });
+
+  openBtn.addEventListener("click", () => {
+    errorEl.textContent = "";
+    dialog.showModal();
+  });
+  closeBtn.addEventListener("click", () => dialog.close());
+
+  outBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    try {
+      if (mode === "signup") {
+        await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+      } else {
+        await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+      }
+      form.reset();
+      dialog.close();
+    } catch (err) {
+      errorEl.textContent = err.message;
+    }
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      statusEl.textContent = user.email;
+      openBtn.style.display = "none";
+      outBtn.style.display = "inline-block";
+    } else {
+      statusEl.textContent = "";
+      openBtn.style.display = "inline-block";
+      outBtn.style.display = "none";
+    }
+  });
+</script>
 </body>
 </html>

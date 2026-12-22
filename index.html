@@ -32,12 +32,10 @@
     button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:7px 11px;cursor:pointer}
     button:hover{border-color:var(--ac)}
     button.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
-    button.pro{background:var(--hi);color:#101828;border-color:var(--hi);font-weight:700}
     select,input[type=number],textarea{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px;width:100%}
     #auth-bar{display:flex;gap:6px;align-items:center;background:var(--bg);padding:3px 6px 3px 10px;border-radius:999px;border:1px solid var(--ln)}
     #auth-status{font-size:12px;color:var(--mut);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #auth-bar button{padding:4px 9px;font-size:12px;border-radius:999px}
-    #pro-badge{display:none;font-size:11px;font-weight:800;background:var(--hi);color:#101828;padding:2px 8px;border-radius:999px}
     main{flex:1;min-height:0;display:grid;grid-template-columns:210px 1fr 240px}
     aside{background:var(--pn);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
     aside.l{border-right:1px solid var(--ln)}aside.r{border-left:1px solid var(--ln)}
@@ -49,8 +47,6 @@
     #stage{overflow:auto;display:flex;padding:24px;min-height:0}
     #page{margin:auto;position:relative;box-shadow:0 10px 40px rgba(16,24,40,.25);overflow:hidden;flex:none;touch-action:none}
     .it{position:absolute;cursor:move;user-select:none;line-height:1.15;white-space:pre-wrap;word-break:break-word}
-    .wm{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;opacity:.18;color:#101828;font-weight:800;user-select:none}
-    .wm span{transform:rotate(-28deg);white-space:nowrap;padding:18px 24px}
     .ov{position:absolute;outline:2px solid var(--ac);outline-offset:1px;pointer-events:none;z-index:30}
     .hd{pointer-events:auto;position:absolute;right:-8px;bottom:-8px;width:14px;height:14px;background:var(--hi);border:2px solid var(--ac);border-radius:3px;cursor:nwse-resize}
     #ov,#vov{position:fixed;inset:0;background:rgba(10,15,29,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px;z-index:50}
@@ -79,7 +75,6 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://js.paystack.co/v2/inline.js"></script>
 </head>
 <body>
 <header>
@@ -91,10 +86,8 @@
   <button id="redo" type="button">Redo</button>
   <button id="clear" type="button">New blank page</button>
   <button id="theme-btn" type="button">Theme</button>
-  <button id="upgrade-btn" class="pro" type="button">Remove watermark</button>
   <button id="exp" class="pri" type="button">Export PNG</button>
   <div id="auth-bar">
-    <span id="pro-badge">PRO</span>
     <span id="auth-status"></span>
     <button id="open-auth-btn" type="button">Sign in</button>
     <button id="sign-out-btn" type="button" style="display:none;">Sign out</button>
@@ -179,7 +172,6 @@
     <button class="pri" data-dl="png" type="button">Download PNG</button>
     <button data-dl="jpg" type="button">Download JPG</button>
     <button data-dl="pdf" type="button">Download PDF</button>
-    <button id="ov-upgrade-btn" class="pro" type="button">Pay to remove watermark</button>
   </div>
   <p id="dlmsg"></p>
   <button id="cls" type="button">Close</button>
@@ -211,38 +203,6 @@
     tri:[[.5,0],[1,1],[0,1]],
     star:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.4:1;return[.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a)]})
   };
-
-  // Watermark & Pro entitlement state (unlocked ONLY after verified Paystack payment)
-  window.mikeStudioPro = false;
-  window.setProStatus = function(paid) {
-    window.mikeStudioPro = Boolean(paid);
-    const badge = $('#pro-badge');
-    const upBtn = $('#upgrade-btn');
-    const ovUpBtn = $('#ov-upgrade-btn');
-    if (badge) badge.style.display = window.mikeStudioPro ? 'inline-block' : 'none';
-    if (upBtn) upBtn.style.display = window.mikeStudioPro ? 'none' : 'inline-block';
-    if (ovUpBtn) ovUpBtn.style.display = window.mikeStudioPro ? 'none' : 'inline-block';
-    render();
-  };
-
-  function drawWatermark(ctx, w, h) {
-    ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = '#101828';
-    ctx.font = `800 ${Math.round(Math.min(w, h) / 14)}px 'Bricolage Grotesque', sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.translate(w / 2, h / 2);
-    ctx.rotate(-Math.PI / 6);
-    const stepY = Math.max(140, Math.round(h / 5));
-    const stepX = Math.max(300, Math.round(w / 2.2));
-    for (let y = -h; y <= h; y += stepY) {
-      for (let x = -w; x <= w; x += stepX) {
-        ctx.fillText('MIKE STUDIO', x, y);
-      }
-    }
-    ctx.restore();
-  }
 
   const savedTheme = localStorage.getItem('mike-studio-theme');
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -300,13 +260,6 @@
         o.innerHTML = '<span class="hd"></span>'; OV = o;
       }
     });
-    if (!window.mikeStudioPro) {
-      const wm = document.createElement('div');
-      wm.className = 'wm';
-      wm.style.fontSize = Math.max(12, Math.round(Math.min(doc.w, doc.h) * scale / 14)) + 'px';
-      wm.innerHTML = '<span>MIKE STUDIO</span>'.repeat(12);
-      pg.appendChild(wm);
-    }
     if (OV) pg.appendChild(OV);
   }
 
@@ -403,14 +356,25 @@
     {n:'Birthday invite',s:'Instagram post',f:()=>{bk('#ffd23f');bx('ell',.6,.04,.42,.42,'#ff5a5f');tx('You’re\ninvited!',.08,.08,.84,.45,.15);tx('Amara turns 25\nSat 14 March, 4 PM',.08,.62,.6,.25,.055,{wt:600});bx('star',.72,.64,.2,.2,'#2f4bff')}},
     {n:'Black Friday',s:'Instagram post',f:()=>{bk('#101828');tx('BLACK\nFRIDAY',.08,.08,.84,.55,.19,{f:'#ffc93c'});bx('rect',.08,.68,.84,.012,'#ffffff');tx('Up to 70% off everything',.08,.72,.84,.1,.06,{f:'#ffffff',wt:600});bx('rect',.08,.84,.34,.1,'#ffc93c',{rad:60});tx('Shop now',.08,.855,.34,.07,.045,{al:'center'})}},
     {n:'Video thumbnail',s:'YouTube thumbnail',f:()=>{bk('#2f4bff');bx('tri',.68,.08,.26,.45,'#ffc93c',{r:15});tx('I TRIED\nIT FOR\n30 DAYS',.05,.08,.7,.84,.1,{f:'#ffffff'});bx('rect',.05,.8,.36,.12,'#ffc93c',{rad:20});tx('WATCH NOW',.05,.815,.36,.1,.03,{al:'center'})}},
-    {n:'Studio logo',s:'Logo square',f:()=>{bk('#ffffff');bx('ell',.25,.1,.5,.5,'#2f4bff');bx('tri',.37,.22,.26,.26,'#ffc93c');tx('Studio Name',.05,.68,.9,.14,.1,{al:'center'});tx('Design, print and web',.05,.82,.9,.08,.04,{al:'center',f:'#667085',wt:400})}}
+    {n:'Studio logo',s:'Logo square',f:()=>{bk('#ffffff');bx('ell',.25,.1,.5,.5,'#2f4bff');bx('tri',.37,.22,.26,.26,'#ffc93c');tx('Studio Name',.05,.68,.9,.14,.1,{al:'center'});tx('Design, print and web',.05,.82,.9,.08,.04,{al:'center',f:'#667085',wt:400})}},
+
+    {n:'Worship & Word bg',s:'Story',f:()=>{doc.bg='#f59e0b';doc.bg2='#451a03';doc.gd=175;items=[];bx('ell',.55,.18,.6,.35,'#fde68a',{o:.35});bx('rect',.08,.62,.84,.28,'#fffbeb',{rad:18,o:.92});tx('THE WORD\nLIVE',.08,.08,.84,.18,.11,{f:'#ffffff',al:'center'});tx('Open your Bible & join us\nWorship · Prayer · Word',.12,.68,.76,.16,.042,{f:'#101828',al:'center',wt:600})}},
+    {n:'Annual Thanksgiving',s:'Flyer A4',f:()=>{doc.bg='#fef3c7';doc.bg2='#f59e0b';doc.gd=150;items=[];tx('MINISTRY NAME',.1,.04,.8,.05,.032,{f:'#101828',al:'center',wt:800});tx('ANNUAL',.1,.11,.8,.05,.04,{f:'#101828',al:'center',wt:600});tx('THANKSGIVING',.04,.16,.92,.14,.095,{f:'#ea580c',al:'center'});bx('rect',.24,.29,.52,.075,'#b91c1c',{rad:40});tx('Service',.24,.295,.52,.065,.045,{f:'#ffffff',al:'center',font:'Georgia',i:1});bx('rect',.06,.39,.38,.2,'#ffffff',{rad:14});tx('SUNDAY',.08,.62,.28,.045,.028,{f:'#d97706',al:'center',wt:800});tx('20th Dec. 2026\n8:30am',.08,.68,.42,.12,.042,{f:'#101828',wt:800});bx('rect',.04,.86,.92,.1,'#1e1b4b',{rad:10})}},
+    {n:'Prophets conference',s:'Flyer A4',f:()=>{doc.bg='#f8fafc';doc.bg2='#e2e8f0';doc.gd=180;items=[];bx('rect',0,0,1,.11,'#101828');tx('CHURCH NAME\nBRANCH',.12,.02,.76,.08,.032,{f:'#ffffff',al:'center'});bx('rect',.06,.16,.24,.18,'#991b1b',{rad:12});bx('rect',.36,.13,.28,.24,'#fef3c7',{rad:12});bx('rect',.7,.16,.24,.18,'#991b1b',{rad:12});bx('rect',.06,.37,.19,.14,'#7f1d1d',{rad:10});bx('rect',.28,.37,.19,.14,'#7f1d1d',{rad:10});bx('rect',.53,.37,.19,.14,'#7f1d1d',{rad:10});bx('rect',.75,.37,.19,.14,'#7f1d1d',{rad:10});tx('NIGHTS WITH THE',.08,.54,.84,.05,.04,{f:'#101828',al:'center'});tx('PROPHETS',.04,.59,.92,.12,.125,{f:'#b91c1c',al:'center'});tx('Theme: Add your conference theme here',.06,.71,.88,.04,.022,{f:'#334155',al:'center',wt:600});bx('rect',.1,.77,.8,.075,'#101828',{rad:40});tx('DEC 15–19 · 7:00PM',.1,.78,.8,.055,.036,{f:'#ffc93c',al:'center'});tx('VENUE : YOUR AUDITORIUM',.05,.86,.9,.05,.034,{f:'#101828',al:'center'});tx('Info: 000 000 0000',.05,.92,.9,.05,.038,{f:'#101828',al:'center'})}},
+    {n:'Prayer & praise light',s:'Story',f:()=>{doc.bg='#78350f';doc.bg2='#1c1917';doc.gd=180;items=[];tx('MINISTRY LOGO',.1,.05,.8,.05,.032,{f:'#ffffff',al:'center'});tx('YOU ARE INVITED TO A',.1,.16,.8,.04,.028,{f:'#fde68a',al:'center',wt:600});tx('PRAYER & PRAISE\nSERVICE',.05,.21,.9,.18,.085,{f:'#ffffff',al:'center'});tx('Friday, 4th December\n6:30pm to 8:30pm',.08,.41,.84,.1,.042,{f:'#fcd34d',al:'center',wt:700});tx('“For the eyes of the Lord are over the righteous.”\n1 PETER 3:12A',.1,.53,.8,.09,.028,{f:'#ffffff',al:'center',i:1,wt:400});bx('rect',.06,.66,.88,.28,'#fffbeb',{rad:16,o:.9})}},
+    {n:'Thanksgiving night',s:'Flyer A4',f:()=>{doc.bg='#0f172a';doc.bg2='#b45309';doc.gd=15;items=[];tx('CHURCH ASSEMBLY',.16,.04,.6,.07,.028,{f:'#ffffff',wt:700});bx('rect',.72,.04,.22,.09,'#ea580c',{rad:12});tx('WED 30\nJULY',.72,.05,.22,.07,.026,{f:'#ffffff',al:'center'});tx('Thanks\nGiving',.06,.24,.88,.28,.145,{f:'#ffc93c',al:'center',font:'Georgia',i:1});bx('rect',.26,.51,.48,.06,'#ffffff',{rad:8});tx('Service',.26,.518,.48,.045,.036,{f:'#0f172a',al:'center'});bx('rect',.07,.63,.22,.045,'#dc2626',{rad:4});tx('THEME:',.07,.636,.22,.035,.024,{f:'#ffffff',al:'center'});tx('Sow bountifully,\nreap bountifully',.07,.69,.46,.1,.03,{f:'#ffffff',wt:600});tx('WITH SPEAKER\nNAME HERE',.54,.65,.42,.12,.034,{f:'#fde68a'});bx('rect',0,.82,1,.18,'#ffffff');tx('@ THE AUDITORIUM · LIVE STREAM',.05,.85,.9,.05,.03,{f:'#0f172a',al:'center'})}},
+    {n:'Sunrise worship',s:'Story',f:()=>{doc.bg='#f59e0b';doc.bg2='#090d16';doc.gd=180;items=[];bx('ell',.32,.36,.36,.22,'#fef08a',{o:.85});tx('YOU ARE INVITED TO A',.1,.56,.8,.04,.028,{f:'#fde68a',al:'center',wt:600});tx('PRAYER & PRAISE\nSERVICE',.05,.61,.9,.17,.085,{f:'#ffffff',al:'center'});tx('Friday, 4th December\n6:30pm to 8:30pm',.08,.8,.84,.09,.04,{f:'#fcd34d',al:'center',wt:700});tx('“His ears are open unto their prayers.”',.1,.91,.8,.05,.026,{f:'#e2e8f0',al:'center',i:1,wt:400})}},
+    {n:'Gold praise night',s:'Story',f:()=>{doc.bg='#2a0808';doc.bg2='#090505';doc.gd=180;items=[];tx('YOU ARE INVITED TO A',.1,.18,.8,.04,.028,{f:'#f3d28a',al:'center',wt:600});tx('PRAYER &\nPRAISE',.04,.23,.92,.28,.135,{f:'#e5b85c',al:'center',font:'Georgia'});bx('rect',.12,.54,.2,.004,'#e5b85c');tx('SERVICE',.35,.51,.3,.06,.042,{f:'#e5b85c',al:'center'});bx('rect',.35,.72,.004,.13,'#e5b85c');bx('rect',.65,.72,.004,.13,'#e5b85c');tx('4TH\nDEC',.06,.73,.26,.12,.042,{f:'#e5b85c',al:'center',font:'Georgia'});tx('FRIDAY',.36,.76,.28,.06,.038,{f:'#e5b85c',al:'center',font:'Georgia'});tx('6:30PM\n8:30PM',.67,.73,.27,.12,.04,{f:'#e5b85c',al:'center',font:'Georgia'});tx('1 PETER 3:12A',.1,.92,.8,.04,.026,{f:'#f3d28a',al:'center'})}},
+    {n:'Crimson altar praise',s:'Story',f:()=>{doc.bg='#450a0a';doc.bg2='#140303';doc.gd=170;items=[];bx('rect',.12,.08,.76,.24,'#fecaca',{rad:12,o:.25});tx('YOU ARE INVITED TO A',.1,.38,.8,.04,.028,{f:'#fde68a',al:'center'});tx('PRAYER &',.06,.43,.88,.1,.075,{f:'#fffbeb',al:'center',font:'Georgia'});tx('PRAISE',.04,.52,.92,.15,.135,{f:'#eab308',al:'center',font:'Georgia'});tx('SERVICE',.1,.68,.8,.06,.048,{f:'#fde68a',al:'center'});tx('4TH DEC · FRIDAY · 6:30PM',.06,.79,.88,.08,.042,{f:'#eab308',al:'center'})}},
+    {n:'Spirit banner',s:'YouTube thumbnail',f:()=>{doc.bg='#faf5ef';doc.bg2='#fde68a';doc.gd=120;items=[];bx('ell',.62,-.1,.65,1.2,'#ffffff',{o:.55});tx('EVENT SERIES',.2,.08,.6,.08,.026,{f:'#101828',al:'center',wt:700});tx('UNTIL THE',.2,.24,.6,.1,.045,{f:'#101828',al:'center'});tx('SPIRIT',.08,.33,.84,.36,.17,{f:'#101828',al:'center',font:'Georgia'});bx('rect',.36,.72,.28,.13,'#101828',{rad:12});tx('BE POURED',.36,.74,.28,.09,.036,{f:'#faf5ef',al:'center'})}},
+    {n:'Announcement badge',s:'Instagram post',f:()=>{doc.bg='#ffffff';delete doc.bg2;items=[];bx('ell',-.15,-.15,.45,.45,'#dc2626');bx('ell',.72,.78,.45,.45,'#dc2626');tx('BRAND NAME\nTagline here',.1,.08,.8,.14,.055,{f:'#101828',al:'center'});bx('ell',.28,.24,.44,.34,'#dc2626');bx('rect',.06,.61,.88,.21,'#dc2626',{rad:16});tx('Announcement',.08,.65,.84,.13,.095,{f:'#ffffff',al:'center'})}}
   ];
 
   function load(t){doc.size=t.s;[doc.w,doc.h]=SIZES[t.s];S.value=t.s;t.f();sel=null;fit();panel();save()}
   function thumb(t){
     const o=[doc,items,uid];doc={w:0,h:0,bg:'#fff'};[doc.w,doc.h]=SIZES[t.s];items=[];uid=1;t.f();const d=doc,I=items;[doc,items,uid]=o;
     const b=document.createElement('button');b.type='button';b.className='tc';b.title='Use '+t.n;b.dataset.s=t.s;
-    const p=document.createElement('div');p.className='tp';p.style.cssText=`aspect-ratio:${d.w}/${d.h};background:${d.bg}`;
+    const p=document.createElement('div');p.className='tp';p.style.cssText=`aspect-ratio:${d.w}/${d.h};background:${d.bg2?`linear-gradient(${d.gd||160}deg,${d.bg},${d.bg2})`:d.bg}`;
     I.forEach(it=>{
       const e=document.createElement('div'),s=e.style;
       s.cssText=`position:absolute;left:${it.x/d.w*100}%;top:${it.y/d.h*100}%;width:${it.w/d.w*100}%;height:${it.h/d.h*100}%;opacity:${it.o};transform:rotate(${it.r}deg);line-height:1.15;white-space:pre-wrap`;
@@ -454,7 +418,12 @@
   function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>j(new Error('load'));i.src=src})}
   $('#exp').onclick=async()=>{
     const c=document.createElement('canvas');c.width=doc.w;c.height=doc.h;const x=c.getContext('2d');
-    x.fillStyle=doc.bg;x.fillRect(0,0,doc.w,doc.h);
+    if(doc.bg2){
+      const ang=(doc.gd||160)*Math.PI/180;
+      const g=x.createLinearGradient(doc.w/2-Math.cos(ang)*doc.w/2,doc.h/2-Math.sin(ang)*doc.h/2,doc.w/2+Math.cos(ang)*doc.w/2,doc.h/2+Math.sin(ang)*doc.h/2);
+      g.addColorStop(0,doc.bg);g.addColorStop(1,doc.bg2);x.fillStyle=g;
+    }else{x.fillStyle=doc.bg;}
+    x.fillRect(0,0,doc.w,doc.h);
     for(const it of items){
       x.save();x.globalAlpha=it.o;x.translate(it.x+it.w/2,it.y+it.h/2);x.rotate(it.r*Math.PI/180);x.translate(-it.w/2,-it.h/2);
       if(it.t==='text'){
@@ -471,9 +440,8 @@
       }
       x.restore();
     }
-    if (!window.mikeStudioPro) drawWatermark(x, doc.w, doc.h);
     window._c=c;$('#out').src=c.toDataURL('image/png');
-    $('#dlmsg').textContent = window.mikeStudioPro ? 'Pro unlocked — clean export ready.' : 'Free preview includes watermark. Upgrade to export clean.';
+    $('#dlmsg').textContent='Clean export ready.';
     $('#ov').style.display='flex';
   };
   $('#cls').onclick=()=>$('#ov').style.display='none';
@@ -497,7 +465,7 @@
   }
   $('#tabd').onclick=()=>tab('d');$('#tabv').onclick=()=>tab('v');
 
-  // --- Video Editor & Watermarked Export ---
+  // --- Video Editor ---
   const vcv = $('#vcv'), vctx = vcv.getContext('2d');
   let clips = [], cIdx = -1, playing = false, vUrl = null;
   const vState = { fl:{bri:100,con:100,sat:100,gs:0}, cap:{text:'',size:56,color:'#ffffff',pos:'bottom',bg:true} };
@@ -525,7 +493,6 @@
       vctx.fillStyle = vState.cap.color;
       lines.forEach((l, i) => vctx.fillText(l, w / 2, y - ((lines.length - 1) * lh) / 2 + i * lh));
     }
-    if (!window.mikeStudioPro) drawWatermark(vctx, w, h);
   }
 
   function renderTL() {
@@ -619,7 +586,7 @@
 })();
 </script>
 
-<!-- Firebase Auth + Paystack Checkout Integration -->
+<!-- Firebase Auth -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
@@ -634,45 +601,6 @@
     messagingSenderId: "129281498425",
     appId: "1:129281498425:web:7492dfa59b9af368af9ce8"
   };
-
-  // Replace with your live backend API base URL once deployed (NEVER put sk_... secret key in HTML)
-  const PAYSTACK_API_BASE = "/api/paystack";
-
-  let currentUser = null;
-
-  async function startProCheckout() {
-    if (!currentUser) {
-      document.getElementById("auth-error").textContent = "Please sign in first to upgrade.";
-      document.getElementById("auth-dialog").showModal();
-      return;
-    }
-    try {
-      const res = await fetch(`${PAYSTACK_API_BASE}/initialize`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: currentUser.email, uid: currentUser.uid, plan: "mike_studio_pro" })
-      });
-      if (!res.ok) throw new Error("Backend payment endpoint not reachable yet.");
-      const { access_code, reference } = await res.json();
-      const popup = new PaystackPop();
-      popup.resumeTransaction(access_code, {
-        onSuccess: async () => {
-          const verifyRes = await fetch(`${PAYSTACK_API_BASE}/verify/${encodeURIComponent(reference)}`);
-          const verified = await verifyRes.json();
-          if (verified && verified.paid) {
-            window.setProStatus(true);
-            alert("Payment verified! Watermarks are now removed.");
-          }
-        },
-        onCancel: () => {}
-      });
-    } catch (err) {
-      alert("Paystack checkout requires your backend /api/paystack/initialize endpoint to be running: " + err.message);
-    }
-  }
-
-  document.getElementById("upgrade-btn")?.addEventListener("click", startProCheckout);
-  document.getElementById("ov-upgrade-btn")?.addEventListener("click", startProCheckout);
 
   try {
     const app = initializeApp(firebaseConfig);
@@ -691,7 +619,7 @@
     form.querySelectorAll("button[data-mode]").forEach((btn) => btn.addEventListener("click", () => { mode = btn.dataset.mode; }));
     openBtn.addEventListener("click", () => { errorEl.textContent = ""; dialog.showModal(); });
     closeBtn.addEventListener("click", () => dialog.close());
-    outBtn.addEventListener("click", async () => { await signOut(auth); window.setProStatus(false); });
+    outBtn.addEventListener("click", async () => { await signOut(auth); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorEl.textContent = "";
@@ -701,22 +629,10 @@
         form.reset(); dialog.close();
       } catch (err) { errorEl.textContent = err.message; }
     });
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
+    onAuthStateChanged(auth, (user) => {
       statusEl.textContent = user ? user.email : "";
       openBtn.style.display = user ? "none" : "inline-block";
       outBtn.style.display = user ? "inline-block" : "none";
-      if (user) {
-        try {
-          const ent = await fetch(`${PAYSTACK_API_BASE}/status/${encodeURIComponent(user.uid)}`);
-          if (ent.ok) {
-            const data = await ent.json();
-            window.setProStatus(Boolean(data.pro));
-          }
-        } catch (e) {}
-      } else {
-        window.setProStatus(false);
-      }
     });
   } catch (e) {
     console.warn("Firebase auth init skipped:", e);

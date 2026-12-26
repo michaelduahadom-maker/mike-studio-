@@ -7,27 +7,28 @@
   <title>Mike Studio – design & video studio</title>
   <meta name="description" content="Mike Studio is a browser design and CapCut-style video editor for flyers, posters, Instagram posts, stories, and short clips.">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2f4bff">
+  <meta name="theme-color" content="#b91c1c">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#dde3ea;--pn:#fff;--ink:#101828;--mut:#667085;--ln:#e4e7ec;--ac:#2f4bff;--on:#fff;--hi:#ffc93c;
+      --bg:#f2e8e8;--pn:#fff;--ink:#101828;--mut:#667085;--ln:#e6d5d5;--ac:#b91c1c;--on:#fff;--hi:#f59e0b;--xmas-g:#15803d;
       --ft:'Bricolage Grotesque',system-ui,sans-serif;
       padding-top:env(safe-area-inset-top,0px);
       padding-bottom:env(safe-area-inset-bottom,0px);
       color-scheme:light;
     }
     @media (prefers-color-scheme:dark){
-      :root:not([data-theme="light"]){--bg:#0a0f1d;--pn:#151c30;--ink:#eef1f7;--mut:#98a2b3;--ln:#283150;--ac:#6f85ff;--on:#0a0f1d;color-scheme:dark}
+      :root:not([data-theme="light"]){--bg:#120d10;--pn:#1d1519;--ink:#f5eef0;--mut:#b5a5aa;--ln:#38262d;--ac:#dc2626;--on:#fff;--xmas-g:#22c55e;color-scheme:dark}
     }
-    :root[data-theme="dark"]{--bg:#0a0f1d;--pn:#151c30;--ink:#eef1f7;--mut:#98a2b3;--ln:#283150;--ac:#6f85ff;--on:#0a0f1d;color-scheme:dark}
+    :root[data-theme="dark"]{--bg:#120d10;--pn:#1d1519;--ink:#f5eef0;--mut:#b5a5aa;--ln:#38262d;--ac:#dc2626;--on:#fff;--xmas-g:#22c55e;color-scheme:dark}
     *{box-sizing:border-box}
     html,body{margin:0;height:100%}
     body{font-family:var(--ft);background:var(--bg);color:var(--ink);font-size:14px;display:flex;flex-direction:column}
-    header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+    header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:2px solid var(--ac);flex-wrap:wrap;position:relative}
     .logo{font-weight:800;font-size:20px;letter-spacing:-.03em;margin-right:auto;display:flex;align-items:center;gap:8px}
     .logo i{width:18px;height:18px;background:var(--ac);display:inline-block;border-radius:50% 50% 50% 0}
+    .xmas-tag{font-size:11px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--xmas-g);padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
     button,select,input,textarea{font:inherit;color:var(--ink)}
     button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:7px 11px;cursor:pointer}
     button:hover{border-color:var(--ac)}
@@ -81,7 +82,7 @@
 </head>
 <body>
 <header>
-  <div class="logo"><i></i>Mike Studio</div>
+  <div class="logo"><i></i>Mike Studio <span class="xmas-tag">🎁 Xmas</span></div>
   <button id="tabd" class="pri" type="button">Design</button>
   <button id="tabv" type="button">Video</button>
   <select id="size" aria-label="Page size" style="width:auto"></select>
@@ -247,7 +248,6 @@
   const fam = f => `'${f}',sans-serif`;
   const mk = (t,p) => {const it = Object.assign({id:uid++,t,x:80,y:80,w:300,h:200,f:'#101828',o:1,r:0,rad:0,text:'',s:48,font:'Bricolage Grotesque',wt:800,al:'left'},p);items.push(it);return it};
 
-  // On-device background removal for Design images (samples corners & removes matching bg color)
   async function removeImageBg(it, tol = 45) {
     if (!it || !it.src) return;
     const im = await loadImg(it.src);
@@ -320,7 +320,7 @@
   function panel(){
     const it = items.find(i=>i.id===sel), p = $('#insp');
     if (!it) {
-      p.innerHTML = `<h3>Page</h3><label>Background<input type="color" data-d="bg" value="${doc.bg}"></label><label>Gradient to<input type="color" data-d="bg2" value="${doc.bg2||'#2f4bff'}"></label><label>Gradient angle<input type="range" min="0" max="360" data-d="gd" value="${doc.gd||160}"></label><button type="button" data-a="nograd">Remove gradient</button><p class="hint">Select something on the page to edit it. Drag to move, pull the yellow corner to resize.</p>`;
+      p.innerHTML = `<h3>Page</h3><label>Background<input type="color" data-d="bg" value="${doc.bg}"></label><label>Gradient to<input type="color" data-d="bg2" value="${doc.bg2||'#b91c1c'}"></label><label>Gradient angle<input type="range" min="0" max="360" data-d="gd" value="${doc.gd||160}"></label><button type="button" data-a="nograd">Remove gradient</button><p class="hint">Select something on the page to edit it. Drag to move, pull the gold corner to resize.</p>`;
       return;
     }
     const T = it.t==='text', opt = (a,v) => a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
@@ -378,9 +378,9 @@
     const k=b.dataset.add, c=doc.w/2; let it;
     if (k==='head') it=mk('text',{text:'Your headline',x:60,y:60,w:doc.w-120,h:140,s:Math.round(doc.w/9)});
     if (k==='body') it=mk('text',{text:'Add a few lines of supporting text here.',x:60,y:260,w:doc.w-120,h:120,s:Math.round(doc.w/26),wt:400});
-    if (k==='rect') it=mk('rect',{x:c-150,y:doc.h/2-100,w:300,h:200,f:'#2f4bff'});
-    if (k==='tri'||k==='star') it=mk(k,{x:c-120,y:doc.h/2-120,w:240,h:240,f:'#ff5a5f'});
-    if (k==='ell') it=mk('ell',{x:c-120,y:doc.h/2-120,w:240,h:240,f:'#ffc93c'});
+    if (k==='rect') it=mk('rect',{x:c-150,y:doc.h/2-100,w:300,h:200,f:'#b91c1c'});
+    if (k==='tri'||k==='star') it=mk(k,{x:c-120,y:doc.h/2-120,w:240,h:240,f:'#15803d'});
+    if (k==='ell') it=mk('ell',{x:c-120,y:doc.h/2-120,w:240,h:240,f:'#f59e0b'});
     sel=it.id; render(); panel(); save();
   });
 
@@ -454,14 +454,14 @@
   const sp=(n,k)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,r=i%2?k:1;return[.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a)]});
   Object.assign(PO,{diamond:ng(4),pentagon:ng(5),hexagon:ng(6,0),octagon:ng(8,Math.PI/8),burst:sp(12,.78),badge:sp(20,.9)});
   const ico=(k,col)=>{const p=PO[k];return `<i style="display:block;width:22px;height:22px;background:${col};${p?'clip-path:polygon('+p.map(q=>q[0]*100+'% '+q[1]*100+'%').join(',')+')':k==='ell'?'border-radius:50%':'border-radius:3px'}"></i>`};
-  const addEl=(k,o={})=>{const it=mk(k,Object.assign({x:doc.w/2-120,y:doc.h/2-120,w:240,h:240,f:'#2f4bff'},o));sel=it.id;render();panel();save()};
+  const addEl=(k,o={})=>{const it=mk(k,Object.assign({x:doc.w/2-120,y:doc.h/2-120,w:240,h:240,f:'#b91c1c'},o));sel=it.id;render();panel();save()};
   [['Rectangle','rect'],['Circle','ell'],['Triangle','tri'],['Diamond','diamond'],['Pentagon','pentagon'],['Hexagon','hexagon'],['Octagon','octagon'],['Star','star'],['Burst','burst'],['Badge','badge']].forEach(([n,k])=>{
     const b=document.createElement('button');b.type='button';b.title=n;b.innerHTML=ico(k,'var(--ink)');b.onclick=()=>addEl(k);$('#els').appendChild(b);
   });
   [['Rounded','rect'],['Circle','ell'],['Star','star'],['Hexagon','hexagon'],['Diamond','diamond']].forEach(([n,k])=>{
     const b=document.createElement('button');b.type='button';b.title=n+' frame';b.innerHTML=ico(k,'#98a2b3');b.onclick=()=>addEl('image',{src:'',fs:k,f:'#d0d5dd',rad:k==='rect'?80:0});$('#frs').appendChild(b);
   });
-  ['⭐','❤️','🔥','✨','🎉','🎵','📍','🏆','💡','✅'].forEach(s=>{
+  ['🎁','🎄','⭐','❤️','🔥','✨','🎉','🎵','📍','🏆'].forEach(s=>{
     const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>addEl('text',{text:s,s:140,wt:400,al:'center',w:200,h:180,f:'#101828'});$('#sts').appendChild(b);
   });
 
@@ -527,7 +527,7 @@
   }
   $('#tabd').onclick=()=>tab('d');$('#tabv').onclick=()=>tab('v');
 
-  // --- CapCut-Style Video Editor (BG Removal + Overlay + Music + Speed + Templates) ---
+  // --- CapCut-Style Video Editor ---
   const vcv = $('#vcv'), vctx = vcv.getContext('2d');
   let clips = [], cIdx = -1, playing = false, vUrl = null, ovImg = null, bgAudio = null;
   const vState = {

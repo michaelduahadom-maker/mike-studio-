@@ -23,27 +23,26 @@
     }
     :root[data-theme="dark"]{--bg:#120d10;--pn:#1d1519;--ink:#f5eef0;--mut:#b5a5aa;--ln:#38262d;--ac:#dc2626;--on:#fff;--xmas-g:#22c55e;--pop:#a78bfa;color-scheme:dark}
     *{box-sizing:border-box}
-    html,body{margin:0;height:100%}
-    body{font-family:var(--ft);background:radial-gradient(circle at top left,rgba(185,28,28,.08),transparent 42%),radial-gradient(circle at bottom right,rgba(21,128,61,.08),transparent 45%),var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
-    header{display:flex;align-items:center;gap:6px;padding:6px 10px;background:linear-gradient(90deg,var(--pn),color-mix(in srgb,var(--pn) 88%, #fef3c7));border-bottom:2px solid var(--ac);flex-wrap:wrap;flex:none}
-    .logo{font-weight:800;font-size:18px;letter-spacing:-.03em;margin-right:auto;display:flex;align-items:center;gap:6px}
-    .logo i{width:16px;height:16px;background:linear-gradient(135deg,var(--ac),var(--hi));display:inline-block;border-radius:50% 50% 50% 0}
-    .xmas-tag{font-size:10px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--xmas-g),#0f766e);padding:2px 8px;border-radius:999px}
+    html,body{margin:0;min-height:100%}
+    body{font-family:var(--ft);background:radial-gradient(circle at top left,rgba(185,28,28,.08),transparent 42%),radial-gradient(circle at bottom right,rgba(21,128,61,.08),transparent 45%),var(--bg);color:var(--ink);font-size:13px;display:flex;flex-direction:column;overflow-x:hidden}
+    header{display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(90deg,var(--pn),color-mix(in srgb,var(--pn) 88%, #fef3c7));border-bottom:2px solid var(--ac);flex-wrap:wrap;flex:none}
+    .logo{font-weight:800;font-size:17px;letter-spacing:-.03em;margin-right:auto;display:flex;align-items:center;gap:6px}
+    .logo i{width:15px;height:15px;background:linear-gradient(135deg,var(--ac),var(--hi));display:inline-block;border-radius:50% 50% 50% 0}
+    .xmas-tag{font-size:10px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--xmas-g),#0f766e);padding:2px 7px;border-radius:999px}
     button,select,input,textarea{font:inherit;color:var(--ink)}
-    button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:6px 9px;cursor:pointer;white-space:nowrap;transition:transform .08s ease,border-color .15s ease}
+    button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:7px 10px;cursor:pointer;transition:transform .08s ease,border-color .15s ease;max-width:100%}
     button:hover{border-color:var(--ac)}
     button:active{transform:scale(.98)}
     button.pri{background:linear-gradient(135deg,var(--ac),#dc2626);color:var(--on);border-color:var(--ac);font-weight:600}
     button.ok{background:linear-gradient(135deg,var(--xmas-g),#16a34a);color:#fff;border-color:var(--xmas-g);font-weight:600}
     button.drawer-btn.open{background:linear-gradient(135deg,var(--pop),var(--ac));color:#fff;border-color:transparent;font-weight:700}
-    select,input[type=number],textarea{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:5px;width:100%}
-    #auth-bar{display:flex;gap:5px;align-items:center;background:var(--bg);padding:2px 6px 2px 8px;border-radius:999px;border:1px solid var(--ln)}
-    #auth-status{font-size:11px;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #auth-bar button{padding:3px 8px;font-size:11px;border-radius:999px}
+    select,input[type=number],textarea{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px;width:100%}
+    #auth-bar{display:flex;gap:5px;align-items:center;background:var(--bg);padding:2px 6px 2px 8px;border-radius:999px;border:1px solid var(--ln);max-width:100%}
+    #auth-status{font-size:11px;color:var(--mut);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #auth-bar button{padding:4px 8px;font-size:11px;border-radius:999px}
 
-    /* Photopea / Photoshop 3-pane dock */
-    main{flex:1;min-height:0;display:grid;grid-template-columns:214px minmax(260px,1fr) 248px;overflow-x:auto}
-    aside{background:var(--pn);padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;min-height:0}
+    main{flex:1;min-height:0;display:grid;grid-template-columns:214px minmax(0,1fr) 248px}
+    aside{background:var(--pn);padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;min-width:0}
     aside.l{border-right:1px solid var(--ln)}aside.r{border-left:1px solid var(--ln)}
     .drawer-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}
     .drawer-panel{display:none;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--ln);border-radius:10px;background:color-mix(in srgb,var(--bg) 65%,var(--pn))}
@@ -51,15 +50,15 @@
     h3{margin:4px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
     label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-size:11px}
     input[type=color]{width:100%;height:28px;border:1px solid var(--ln);border-radius:6px;padding:2px;background:var(--pn)}
-    .row{display:flex;gap:5px;flex-wrap:wrap}.row button{flex:1;min-width:0}
+    .row{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+    .row button{flex:1 1 78px;min-width:0;text-align:center}
     .hint{color:var(--mut);font-size:11px;margin:0;line-height:1.35}
-    #stage{overflow:auto;display:flex;padding:18px;min-height:0;min-width:0}
+    #stage{overflow:auto;display:flex;padding:16px;min-height:320px;min-width:0}
     #page{margin:auto;position:relative;box-shadow:0 12px 42px rgba(16,24,40,.24);overflow:hidden;flex:none;touch-action:none}
     .it{position:absolute;cursor:move;user-select:none;line-height:1.15;white-space:pre-wrap;word-break:break-word}
     .ov{position:absolute;outline:2px solid var(--ac);outline-offset:1px;pointer-events:none;z-index:30}
     .hd{pointer-events:auto;position:absolute;right:-8px;bottom:-8px;width:14px;height:14px;background:var(--hi);border:2px solid var(--ac);border-radius:3px;cursor:nwse-resize}
 
-    /* Mask Brush Modal */
     #mask-modal{position:fixed;inset:0;background:rgba(10,15,29,.88);display:none;flex-direction:column;z-index:60;padding:12px;gap:10px}
     #mask-modal.on{display:flex}
     .mask-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--pn);padding:8px 12px;border-radius:10px}
@@ -70,20 +69,20 @@
     #ov img,#vov video{max-width:100%;max-height:72vh;box-shadow:0 8px 30px #0008;border-radius:8px}
     #ov p,#vov p{color:#fff;margin:0;text-align:center}
 
-    #vid{display:none}#vid.on{display:grid;grid-template-columns:minmax(320px,1fr) 268px;flex:1;min-height:0;overflow-x:auto}
-    .vstage{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-    #vcv{max-width:100%;max-height:38vh;align-self:center;background:#000;border-radius:8px}
-    .scrubber{display:flex;align-items:center;gap:8px}
-    .scrubber input[type=range]{flex:1}
-    .tl-track{display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;min-height:78px;align-items:stretch}
-    .clip{flex:0 0 150px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;border:2px solid var(--ln);background:var(--bg);border-radius:8px;padding:7px;cursor:pointer}
+    #vid{display:none}#vid.on{display:grid;grid-template-columns:minmax(0,1fr) 268px;flex:1;min-height:0}
+    .vstage{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;min-width:0}
+    #vcv{max-width:100%;max-height:42vh;width:auto;height:auto;align-self:center;background:#000;border-radius:10px}
+    .scrubber{display:flex;align-items:center;gap:8px;width:100%}
+    .scrubber input[type=range]{flex:1;min-width:0}
+    .tl-track{display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;min-height:78px;align-items:stretch;width:100%}
+    .clip{flex:0 0 144px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;border:2px solid var(--ln);background:var(--bg);border-radius:8px;padding:7px;cursor:pointer}
     .clip.on{border-color:var(--ac)}
     .clip b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .clip small{color:var(--mut);font-size:11px}
     .clip .c-btns{display:flex;gap:3px}
-    .clip .c-btns button{padding:2px 5px;font-size:10px;flex:1}
+    .clip .c-btns button{padding:3px 5px;font-size:10px;flex:1}
     .vtpls{display:flex;gap:5px;flex-wrap:wrap}
-    .vtpls button{font-size:11px;padding:4px 8px;background:var(--pn)}
+    .vtpls button{font-size:11px;padding:5px 8px;background:var(--pn)}
     .eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;width:100%}
     .eg button{padding:3px;height:36px;font-size:18px;display:flex;align-items:center;justify-content:center}
     #tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;width:100%}
@@ -93,6 +92,12 @@
     dialog#auth-dialog{padding:20px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;width:min(90vw,360px)}
     dialog#auth-dialog input{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:8px;width:100%}
     #auth-error{color:#f87171;font-size:12px;margin:0}
+
+    @media (max-width:860px){
+      main,#vid.on{display:flex;flex-direction:column}
+      aside.l,aside.r{border:0;border-top:1px solid var(--ln);max-height:none}
+      header button,header select{padding:6px 8px;font-size:12px}
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -155,7 +160,6 @@
   <aside class="r" id="insp"></aside>
 </main>
 
-<!-- Interactive Eraser / Restore Brush Modal -->
 <div id="mask-modal">
   <div class="mask-top">
     <button type="button" id="m-erase" class="pri">Erase BG</button>
@@ -276,7 +280,6 @@
     star:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.4:1;return[.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a)]})
   };
 
-  // Tap-to-open drawers (nothing expanded until tapped)
   document.querySelectorAll('.drawer-btn').forEach(btn => {
     btn.onclick = () => {
       const key = btn.dataset.drawer;
@@ -299,7 +302,6 @@
   const fam = f => `'${f}',sans-serif`;
   const mk = (t,p) => {const it = Object.assign({id:uid++,t,x:80,y:80,w:300,h:200,f:'#b91c1c',o:1,r:0,rad:0,text:'',s:48,font:'Bricolage Grotesque',wt:800,al:'left'},p);items.push(it);return it};
 
-  // --- Non-destructive BG removal: AI portrait cutout + Edge Flood-Fill + Brush Mask ---
   let maskTarget = null, maskOrig = null, maskMode = 'erase', maskPainting = false;
   const mCv = $('#mask-cv'), mCtx = mCv.getContext('2d');
   function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>j(new Error('load'));i.src=src})}
@@ -376,8 +378,8 @@
 
   function fit(){
     const st = $('#stage');
-    const aw = Math.max((st.clientWidth || window.innerWidth) - 36, 200);
-    const ah = Math.max((st.clientHeight || 420) - 36, 240);
+    const aw = Math.max((st.clientWidth || window.innerWidth) - 32, 200);
+    const ah = Math.max((st.clientHeight || 360) - 32, 220);
     scale = Math.min(aw / doc.w, ah / doc.h, 1.2);
     render();
   }
@@ -528,19 +530,15 @@
   const ico=(k,col)=>{const p=PO[k];return `<i style="display:block;width:20px;height:20px;background:${col};${p?'clip-path:polygon('+p.map(q=>q[0]*100+'% '+q[1]*100+'%').join(',')+')':k==='ell'?'border-radius:50%':'border-radius:3px'}"></i>`};
   const addEl=(k,o={})=>{const it=mk(k,Object.assign({x:doc.w/2-120,y:doc.h/2-120,w:240,h:240,f:'#b91c1c'},o));sel=it.id;render();panel();save()};
 
-  // Shapes drawer
   [['Rect','rect','#e11d48'],['Circle','ell','#f59e0b'],['Tri','tri','#15803d'],['Diamond','diamond','#2563eb'],['Hex','hexagon','#7c3aed'],['Star','star','#eab308']].forEach(([n,k,c])=>{
     const b=document.createElement('button');b.type='button';b.title=n;b.innerHTML=ico(k,c);b.onclick=()=>addEl(k,{f:c});$('#shps').appendChild(b);
   });
-  // Frames drawer
   [['Rect','rect','#94a3b8'],['Circle','ell','#64748b'],['Star','star','#f59e0b']].forEach(([n,k,c])=>{
     const b=document.createElement('button');b.type='button';b.title=n+' frame';b.innerHTML=ico(k,c);b.onclick=()=>addEl('image',{src:'',fs:k,f:'#e2e8f0',rad:k==='rect'?80:0});$('#frs').appendChild(b);
   });
-  // Elements drawer (flowers, leaves, crowns, sparkles)
   [['🌸','Lotus'],['🌹','Rose'],['🌿','Leaf'],['👑','Crown'],['🎀','Ribbon'],['✨','Sparkle'],['🎄','Tree'],['🔔','Bell']].forEach(([emo,n])=>{
     const b=document.createElement('button');b.type='button';b.title=n;b.textContent=emo;b.onclick=()=>addEl('text',{text:emo,s:170,wt:400,al:'center',w:220,h:210,f:'#101828'});$('#els').appendChild(b);
   });
-  // Emojis drawer
   ['🎁','🎄','⭐','❤️','🔥','✨','🎉','🎵','📍','🏆','🥳','💖','🙌','🎶'].forEach(s=>{
     const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>addEl('text',{text:s,s:140,wt:400,al:'center',w:200,h:180,f:'#101828'});$('#sts').appendChild(b);
   });
@@ -597,7 +595,6 @@
   }
   $('#tabd').onclick=()=>tab('d');$('#tabv').onclick=()=>tab('v');
 
-  // --- TikTok-Style Video Editor ---
   const vcv = $('#vcv'), vctx = vcv.getContext('2d');
   let clips = [], cIdx = -1, playing = false, vUrl = null, ovImg = null, bgAudio = null;
   const vState = {fl:{bri:100,con:100,sat:100},cap:{text:''},ck:{on:false,col:'#00ff00',tol:45},ov:{size:30,o:1,pos:'tr'}};
